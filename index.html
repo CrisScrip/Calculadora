@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora - Cristian Rafael García</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #f8f9fa; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            padding: 20px;
+        }
+
+        /* Contenedor principal */
+        .card { 
+            background: #ffffff; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            width: 100%; 
+            max-width: 420px;
+            position: relative;
+        }
+
+        h2 { text-align: center; color: #333; margin-top: 0; font-size: 1.2rem; letter-spacing: 1px; text-transform: uppercase; }
+        
+        .input-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 0.75rem; color: #777; text-transform: uppercase; }
+        
+        /* Input de texto */
+        .text-input {
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px;
+            font-size: 1rem; outline: none; transition: border 0.3s;
+        }
+        .text-input:focus { border-color: #00adef; }
+
+        /* Cuadro Azul - Diseñado para no cortarse en captura */
+        .blue-input, .blue-placeholder { 
+            width: 100%; 
+            min-height: 85px; 
+            padding: 10px; 
+            border: 3px solid #00adef; 
+            border-radius: 15px; 
+            font-size: 2.1rem; 
+            font-weight: bold; 
+            color: #0076a3; 
+            background-color: #f0faff;
+            text-align: center; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+            line-height: 1;
+        }
+
+        .results { margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 1rem; color: #444; }
+        
+        /* Resaltado del total de gastos según tu imagen original */
+        .total-comision { background: #ffff00; padding: 4px 10px; font-weight: bold; border-radius: 6px; color: #000; }
+
+        /* Cajas de Opciones Finales */
+        .precio-box { margin-top: 15px; padding: 18px; border-radius: 15px; border-left: 8px solid; }
+        .bg-red { background-color: #fff5f5; border-color: #fc8181; color: #a02c2c; }
+        .bg-green { background-color: #f0fff4; border-color: #68d391; color: #22543d; }
+        
+        .label-sm { font-size: 0.7rem; font-weight: bold; display: block; margin-bottom: 4px; text-transform: uppercase; opacity: 0.8; }
+        .val-lg { font-size: 1.6rem; font-weight: 800; }
+
+        /* FIRMA MINIMALISTA */
+        .firma-desarrollo {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #bbb;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding-top: 15px;
+            border-top: 1px solid #f9f9f9;
+        }
+
+        /* Botón de captura (No sale en la foto) */
+        .btn-capture {
+            margin-top: 25px;
+            width: 100%;
+            max-width: 420px;
+            padding: 18px;
+            background-color: #1a202c;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+        .btn-capture:active { background-color: #000; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div class="card" id="areaCaptura">
+    <h2>Resumen de Operación</h2>
+    
+    <div class="input-group">
+        <label>Propiedad / Cliente</label>
+        <input type="text" id="nombreCasa" class="text-input" placeholder="Nombre de la propiedad">
+    </div>
+
+    <div class="input-group">
+        <label>Valor solicitado por cliente</label>
+        <div id="wrapperInput">
+            <input type="text" id="valorInput" class="blue-input" placeholder="0" inputmode="decimal" oninput="procesarEntrada(this)">
+        </div>
+    </div>
+
+    <div class="results">
+        <div class="row">
+            <span>Comisión (6%)</span>
+            <span id="resComision">$ 0.00</span>
+        </div>
+        <div class="row">
+            <span>IVA (16%)</span>
+            <span id="resIva">$ 0.00</span>
+        </div>
+        <div class="row">
+            <strong>TOTAL COMISION:</strong>
+            <span id="resTotalCom" class="total-comision">$ 0.00</span>
+        </div>
+
+        <div class="precio-box bg-red">
+            <span class="label-sm">Opción A: Valor neto</span>
+            <span id="resPrecioA" class="val-lg">$ 0.00</span>
+        </div>
+
+        <div class="precio-box bg-green">
+            <span class="label-sm">Opción B: Precio sugerido al público</span>
+            <span id="resPrecioB" class="val-lg">$ 0.00</span>
+        </div>
+    </div>
+
+    <div class="firma-desarrollo">
+        Desarrollado por <strong>Cristian Rafael García</strong> &copy; 2026
+    </div>
+</div>
+
+<button class="btn-capture" onclick="tomarCaptura()">
+    📷 DESCARGAR RESUMEN
+</button>
+
+<script>
+    function procesarEntrada(input) {
+        let valorLimpio = input.value.replace(/\D/g, "");
+        if (valorLimpio === "") {
+            actualizarInterfaz(0);
+            input.value = "";
+            return;
+        }
+        let numero = parseFloat(valorLimpio);
+        input.value = numero.toLocaleString('en-US');
+        actualizarInterfaz(numero);
+    }
+
+    function actualizarInterfaz(valor) {
+        // Cálculos basados en tu lógica: 6% de comisión + 16% de IVA sobre esa comisión
+        const comision = valor * 0.06;
+        const iva = comision * 0.16;
+        const totalC = comision + iva;
+        
+        const precioA = valor - totalC; // Precio menos comisiones
+        const precioB = valor + totalC; // Precio más comisiones
+
+        const f = new Intl.NumberFormat('en-US', { 
+            style: 'currency', 
+            currency: 'USD',
+            minimumFractionDigits: 2
+        });
+
+        document.getElementById('resComision').innerText = f.format(comision);
+        document.getElementById('resIva').innerText = f.format(iva);
+        document.getElementById('resTotalCom').innerText = f.format(totalC);
+        document.getElementById('resPrecioA').innerText = f.format(precioA);
+        document.getElementById('resPrecioB').innerText = f.format(precioB);
+    }
+
+    function tomarCaptura() {
+        const wrapper = document.getElementById('wrapperInput');
+        const inputOriginal = document.getElementById('valorInput');
+        const nombreDoc = document.getElementById('nombreCasa').value || 'Calculo';
+        
+        // Evitar cortes: Convertimos el input en un DIV estático para la foto
+        const placeholder = document.createElement('div');
+        placeholder.className = 'blue-placeholder';
+        placeholder.innerText = inputOriginal.value || "0";
+        
+        wrapper.innerHTML = '';
+        wrapper.appendChild(placeholder);
+
+        // Asegurar que la pantalla esté al inicio para capturar bien
+        window.scrollTo(0,0);
+
+        html2canvas(document.getElementById('areaCaptura'), {
+            backgroundColor: "#f8f9fa",
+            scale: 3, // Alta calidad
+            logging: false,
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Operacion_${nombreDoc}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+
+            // Devolvemos el input a su estado normal para seguir escribiendo
+            wrapper.innerHTML = '';
+            wrapper.appendChild(inputOriginal);
+            inputOriginal.focus();
+        });
+    }
+</script>
+
+</body>
+</html>
